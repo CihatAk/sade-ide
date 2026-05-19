@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: file: blob:;">
+  <title>Sade IDE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="ide">
+
+  <!-- ╔═══════════════════════════════════╗ -->
+  <!-- ║        CUSTOM TITLE BAR           ║ -->
+  <!-- ╚═══════════════════════════════════╝ -->
+  <div id="titlebar">
+    <div id="titlebar-drag-region"></div>
+    <div id="titlebar-left">
+      <span id="app-icon">⚡</span>
+      <span id="app-name">Sade IDE</span>
+    </div>
+    <div id="titlebar-center" id="titlebar-title">Untitled — Sade IDE</div>
+    <div id="titlebar-controls">
+      <button class="tbtn" id="tbtn-minimize" title="Minimize">
+        <svg width="11" height="1" viewBox="0 0 11 1"><path d="M11 0H0v1h11z" fill="currentColor"/></svg>
+      </button>
+      <button class="tbtn" id="tbtn-maximize" title="Maximize">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0v10h10V0H0zm9 9H1V1h8v8z" fill="currentColor"/></svg>
+      </button>
+      <button class="tbtn close" id="tbtn-close" title="Close">
+        <svg width="11" height="11" viewBox="0 0 11 11"><path d="M6.279 5.5L11 10.221l-.779.779L5.5 6.279.779 11 0 10.221 4.721 5.5 0 .779.779 0 5.5 4.721 10.221 0 11 .779z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ╔═══════════════════════════════════╗ -->
+  <!-- ║           MENU BAR                ║ -->
+  <!-- ╚═══════════════════════════════════╝ -->
+  <div id="menubar">
+    <div class="mb-item" data-menu="file">File</div>
+    <div class="mb-item" data-menu="edit">Edit</div>
+    <div class="mb-item" data-menu="view">View</div>
+    <div class="mb-item" data-menu="run">Run</div>
+    <div class="mb-item" data-menu="terminal">Terminal</div>
+    <div class="mb-item" data-menu="help">Help</div>
+  </div>
+
+  <!-- ╔═══════════════════════════════════╗ -->
+  <!-- ║           WORKBENCH               ║ -->
+  <!-- ╚═══════════════════════════════════╝ -->
+  <div id="workbench">
+
+    <!-- Activity Bar -->
+    <div id="activitybar">
+      <div class="ab-top">
+        <div class="ab-item active" data-panel="explorer" title="Explorer  Ctrl+Shift+E">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+            <polyline points="13 2 13 9 20 9"/>
+          </svg>
+        </div>
+        <div class="ab-item" data-panel="search" title="Search  Ctrl+Shift+F">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+        <div class="ab-item" data-panel="git" title="Source Control  Ctrl+Shift+G">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </div>
+        <div class="ab-item" data-panel="tasks" title="Tasks  Ctrl+Shift+T">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div class="ab-item" data-panel="tests" title="Tests  Ctrl+Shift+U">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <div class="ab-item" data-panel="debug" title="Run and Debug  Ctrl+Shift+D">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+      </div>
+      <div class="ab-bottom">
+        <div class="ab-item" id="ab-settings" title="Settings  Ctrl+,">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+
+      <!-- Explorer -->
+      <div id="pane-explorer" class="sb-pane active">
+        <div class="sb-header">
+          <span class="sb-title">EXPLORER</span>
+          <div class="sb-actions">
+            <button class="ib" id="ib-new-file"   title="New File"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg></button>
+            <button class="ib" id="ib-new-folder" title="New Folder"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></button>
+            <button class="ib" id="ib-refresh"    title="Refresh"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+            <button class="ib" id="ib-open-folder" title="Open Folder"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></button>
+          </div>
+        </div>
+        <div id="tree-root">
+          <div id="tree-no-folder">
+            <div class="no-folder-msg">
+              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#555" stroke-width="1"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <p>No folder opened</p>
+              <button id="btn-open-folder-big">Open Folder</button>
+              <button id="btn-new-project-big">New Project</button>
+            </div>
+          </div>
+          <div id="file-tree" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div id="pane-search" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">SEARCH</span></div>
+        <div class="search-box">
+          <div class="search-row">
+            <input id="search-query"   type="text" placeholder="Search" class="search-input">
+            <button class="ib" id="search-btn" title="Search">⏎</button>
+          </div>
+          <div class="search-row">
+            <input id="replace-query" type="text" placeholder="Replace" class="search-input">
+            <button class="ib" id="replace-btn" title="Replace All">↕</button>
+          </div>
+        </div>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- Snippets -->
+      <div id="pane-snippets" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">SNIPPETS</span></div>
+        <div id="snippets-content" style="padding:12px"></div>
+      </div>
+
+      <!-- Task Runner -->
+      <div id="pane-tasks" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">TASKS</span></div>
+        <div id="tasks-content" style="padding:12px">
+          <div id="tasks-list"></div>
+        </div>
+      </div>
+
+      <!-- Test Runner -->
+      <div id="pane-tests" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">TESTS</span></div>
+        <div id="tests-content" style="padding:12px">
+          <div id="tests-list"></div>
+        </div>
+      </div>
+
+      <!-- Git -->
+      <div id="pane-git" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">SOURCE CONTROL</span></div>
+        <div id="git-panel-content" style="padding:12px">
+          <div id="git-branch-info" style="margin-bottom:12px"></div>
+          <div id="git-branches-list" style="margin-bottom:12px"></div>
+          <div style="margin-bottom:12px;display:flex;gap:8px">
+            <button id="git-pull-btn" class="setting-action-btn" style="flex:1">Pull</button>
+            <button id="git-push-btn" class="setting-action-btn" style="flex:1">Push</button>
+            <button id="git-new-branch-btn" class="setting-action-btn" style="flex:1">New Branch</button>
+          </div>
+          <div id="git-changes"></div>
+          <div style="margin-top:12px">
+            <input id="git-commit-msg" type="text" placeholder="Commit message..." style="width:100%;padding:6px;background:var(--bg3);border:1px solid var(--border-light);color:var(--text);border-radius:3px;margin-bottom:8px;">
+            <button id="git-commit-btn" class="setting-action-btn">Commit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div id="pane-search" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">SEARCH</span></div>
+        <div style="padding:12px">
+          <input id="search-query" type="text" placeholder="Search..." style="width:100%;padding:6px;background:var(--bg3);border:1px solid var(--border-light);color:var(--text);border-radius:3px;margin-bottom:8px;">
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <input id="replace-query" type="text" placeholder="Replace..." style="flex:1;padding:6px;background:var(--bg3);border:1px solid var(--border-light);color:var(--text);border-radius:3px;">
+            <button id="replace-btn" class="setting-action-btn">Replace</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <label style="display:flex;align-items:center;gap:4px;color:var(--text);font-size:12px">
+              <input type="checkbox" id="search-regex"> Regex
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;color:var(--text);font-size:12px">
+              <input type="checkbox" id="search-case"> Case Sensitive
+            </label>
+          </div>
+          <button id="search-btn" class="setting-action-btn" style="width:100%">Search</button>
+        </div>
+        <div id="search-results" style="padding:0 12px 12px"></div>
+      </div>
+
+      <!-- Debug -->
+      <div id="pane-debug" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">RUN AND DEBUG</span></div>
+        <div style="padding:16px">
+          <button class="run-btn" id="debug-run-btn">▶ Run Sade File</button>
+          <div id="debug-output" style="margin-top:12px;font-size:12px;color:var(--dim)"></div>
+        </div>
+      </div>
+
+      <!-- Explorer -->
+      <div id="pane-explorer" class="sb-pane">
+        <div class="sb-header">
+          <span class="sb-title">EXPLORER</span>
+          <span class="sb-header-actions">
+            <button id="new-project-btn" style="background:none;border:none;color:var(--text);cursor:pointer" title="New Project">+</button>
+          </span>
+        </div>
+        <div id="explorer-content" style="padding:4px"></div>
+        <div id="projects-list" style="padding:8px;border-top:1px solid var(--border)"></div>
+      </div>
+
+      <!-- Settings -->
+      <div id="pane-settings" class="sb-pane">
+        <div class="sb-header"><span class="sb-title">SETTINGS</span></div>
+        <div id="settings-content">
+          <div class="settings-section">
+            <div class="settings-section-title">Editor</div>
+            <div class="setting-item">
+              <label>Font Size</label>
+              <div class="setting-controls">
+                <button class="setting-btn" data-action="decrease" data-setting="fontSize">-</button>
+                <span class="setting-value" id="val-fontSize">14</span>
+                <button class="setting-btn" data-action="increase" data-setting="fontSize">+</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Tab Size</label>
+              <div class="setting-controls">
+                <button class="setting-btn" data-action="decrease" data-setting="tabSize">-</button>
+                <span class="setting-value" id="val-tabSize">4</span>
+                <button class="setting-btn" data-action="increase" data-setting="tabSize">+</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Line Numbers</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-lineNumbers" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Minimap</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-minimap" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Word Wrap</label>
+              <div class="setting-controls">
+                <select id="setting-wordWrap">
+                  <option value="off">Off</option>
+                  <option value="on">On</option>
+                  <option value="wordWrapColumn">At Column</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Font Family</label>
+              <div class="setting-controls">
+                <select id="setting-fontFamily">
+                  <option value="'Cascadia Code', 'Fira Code', Consolas, 'Courier New', monospace">Cascadia Code</option>
+                  <option value="'Fira Code', Consolas, 'Courier New', monospace">Fira Code</option>
+                  <option value="Consolas, 'Courier New', monospace">Consolas</option>
+                  <option value="'Courier New', monospace">Courier New</option>
+                  <option value="monospace">Monospace</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Appearance</div>
+            <div class="setting-item">
+              <label>Theme</label>
+              <div class="setting-controls">
+                <select id="setting-theme">
+                  <option value="sade-dark">Dark+</option>
+                  <option value="vs-light">Light+</option>
+                  <option value="vs-dark">Dark (VS Code)</option>
+                  <option value="hc-black">High Contrast</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Cursor Blinking</label>
+              <div class="setting-controls">
+                <select id="setting-cursorBlinking">
+                  <option value="blink">Blink</option>
+                  <option value="smooth">Smooth</option>
+                  <option value="phase">Phase</option>
+                  <option value="expand">Expand</option>
+                  <option value="solid">Solid</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Cursor Style</label>
+              <div class="setting-controls">
+                <select id="setting-cursorStyle">
+                  <option value="line">Line</option>
+                  <option value="block">Block</option>
+                  <option value="underline">Underline</option>
+                  <option value="line-thin">Line Thin</option>
+                  <option value="block-outline">Block Outline</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">Editor Behavior</div>
+            <div class="setting-item">
+              <label>Format On Save</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-formatOnSave" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Auto Save</label>
+              <div class="setting-controls">
+                <select id="setting-autoSave">
+                  <option value="off">Off</option>
+                  <option value="afterDelay">After Delay (1s)</option>
+                  <option value="onFocusChange">On Focus Change</option>
+                  <option value="onWindowChange">On Window Change</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Format On Paste</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-formatOnPaste" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Format On Type</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-formatOnType">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Scroll Beyond Last Line</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-scrollBeyondLastLine">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Render Line Highlight</label>
+              <div class="setting-controls">
+                <select id="setting-renderLineHighlight">
+                  <option value="all">All</option>
+                  <option value="line">Line</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="settings-section-title">IntelliSense</div>
+            <div class="setting-item">
+              <label>Quick Suggestions</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-quickSuggestions" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Suggest On Trigger Characters</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-suggestOnTriggerCharacters" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>Parameter Hints</label>
+              <div class="setting-controls">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="setting-parameterHints" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="setting-action-btn" id="settings-reset">Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar resize sash -->
+    <div id="sidebar-sash"></div>
+
+    <!-- Editor area -->
+    <div id="editor-area">
+      <div id="tabs-bar">
+        <div id="tabs-list"></div>
+        <div id="tabs-overflow"></div>
+      </div>
+      <div id="breadcrumb" style="padding:4px 12px;background:var(--bg2);font-size:12px;display:none;border-bottom:1px solid var(--border)"></div>
+      <div id="editor-body">
+        <div id="welcome">
+          <div class="wl-logo">⚡</div>
+          <h1 class="wl-title">Sade IDE</h1>
+          <p class="wl-sub">Professional Language Development Environment</p>
+          <div class="wl-grid">
+            <div class="wl-section">
+              <h3>Start</h3>
+              <a class="wl-link" id="wl-new">New File <kbd>Ctrl+N</kbd></a>
+              <a class="wl-link" id="wl-open">Open File <kbd>Ctrl+O</kbd></a>
+              <a class="wl-link" id="wl-folder">Open Folder <kbd>Ctrl+K O</kbd></a>
+            </div>
+            <div class="wl-section">
+              <h3>Recent</h3>
+              <div id="wl-recent"></div>
+            </div>
+            <div class="wl-section">
+              <h3>Help</h3>
+              <a class="wl-link" id="wl-docs">Sade Language Docs</a>
+              <a class="wl-link" id="wl-shortcuts">Keyboard Shortcuts</a>
+            </div>
+          </div>
+        </div>
+        <div id="monaco-container"></div>
+      </div>
+
+    </div>
+  </div><!-- #workbench -->
+
+  <!-- Panel resize sash -->
+  <div id="panel-sash"></div>
+
+  <!-- ╔═══════════════════════════════════╗ -->
+  <!-- ║          BOTTOM PANEL             ║ -->
+  <!-- ╚═══════════════════════════════════╝ -->
+  <div id="bottom-panel">
+    <div id="panel-tabs">
+      <div class="ptab active" data-sub="terminal">TERMINAL</div>
+      <div class="ptab" data-sub="output">OUTPUT</div>
+      <div class="ptab" data-sub="problems">PROBLEMS</div>
+      <div class="ptab" data-sub="variables">VARIABLES</div>
+      <div class="ptab" data-sub="console">DEBUG CONSOLE</div>
+      <div id="panel-tab-spacer"></div>
+      <div id="panel-tab-actions">
+        <button class="ib" id="panel-new-terminal" title="New Terminal">+</button>
+        <button class="ib" id="panel-clear" title="Clear">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-kill" title="Kill Process" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-debug-continue" title="Continue (F5)" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-debug-step" title="Step Over (F10)" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="6,18 18,12 6,6"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-debug-step-in" title="Step Into (F11)" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="6,18 18,12 6,6"/>
+            <line x1="12" y1="6" x2="12" y2="18"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-debug-step-out" title="Step Out (Shift+F11)" style="display:none">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="6,18 18,12 6,6"/>
+            <line x1="6" y1="18" x2="18" y2="18"/>
+          </svg>
+        </button>
+        <button class="ib" id="panel-close" title="Close Panel">×</button>
+      </div>
+    </div>
+    <div id="sub-terminal" class="sub-pane active">
+      <div id="terminal-output" tabindex="0"></div>
+      <div id="terminal-input-row">
+        <span class="t-prompt">$&nbsp;</span>
+        <input id="terminal-input" type="text" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+    <div id="sub-variables" class="sub-pane">
+      <div id="variables-content">
+        <div class="variables-empty">No variables to display</div>
+      </div>
+    </div>
+    <div id="sub-output" class="sub-pane">
+      <div id="output-content"></div>
+    </div>
+    <div id="sub-problems" class="sub-pane">
+      <div id="problems-list"><div class="no-problems">✓ No problems detected.</div></div>
+    </div>
+    <div id="sub-console" class="sub-pane">
+      <div id="console-content"></div>
+    </div>
+  </div>
+
+  <!-- ╔═══════════════════════════════════╗ -->
+  <!-- ║           STATUS BAR              ║ -->
+  <!-- ╚═══════════════════════════════════╝ -->
+  <div id="statusbar">
+    <div id="sb-left">
+      <div class="sb-item sb-branch" id="sb-branch" title="Source Control">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
+          <path fill-rule="evenodd" d="M11.75 2.5a.75.75 0 100 1.5.75.75 0 000-1.5zm-2.25.75a2.25 2.25 0 113 2.122V6A2.5 2.5 0 0111 8.5H8.5v1.128a2.251 2.251 0 11-1.5 0V8.5H5A2.5 2.5 0 012.5 6v-.628a2.25 2.25 0 113 0V6a1 1 0 001 1h5.5a1 1 0 001-1v-.628A2.25 2.25 0 019.5 3.25zM4.25 12a.75.75 0 100 1.5.75.75 0 000-1.5zM3.5 3.25a.75.75 0 111.5 0 .75.75 0 01-1.5 0z"/>
+        </svg>
+        <span id="sb-branch-name">main</span>
+        <span id="sb-changes" style="display:none"></span>
+      </div>
+      <div class="sb-item" id="sb-errors" title="Errors and Warnings">
+        <span>⊗</span><span id="sb-err-count">0</span>
+        <span style="margin-left:4px">⚠</span><span id="sb-warn-count">0</span>
+      </div>
+    </div>
+    <div id="sb-right">
+      <div class="sb-item sb-run" id="sb-run-btn" title="Run File  F5">▶ Run</div>
+      <div class="sb-item sb-debug" id="sb-debug-btn" title="Debug File  Ctrl+F5">🔧 Debug</div>
+      <div class="sb-item" id="sb-position" title="Go to Line">Ln 1, Col 1</div>
+      <div class="sb-item" id="sb-spaces" title="Indentation">Spaces: 4</div>
+      <div class="sb-item" id="sb-encoding" title="Encoding">UTF-8</div>
+      <div class="sb-item" id="sb-eol" title="End of Line">LF</div>
+      <div class="sb-item sb-lang" id="sb-lang" title="Language Mode">Sade</div>
+      <div class="sb-item" id="sb-lsp" title="LSP Status"><span id="sb-lsp-dot" class="lsp-dot"></span> LSP</div>
+    </div>
+  </div>
+
+</div><!-- #ide -->
+
+<!-- Context Menu -->
+<div id="ctx-menu" style="display:none"></div>
+
+<!-- Notification -->
+<div id="toast" style="display:none"></div>
+
+<!-- Modal overlay -->
+<div id="modal-overlay" style="display:none">
+  <div id="modal-box">
+    <div id="modal-title"></div>
+    <input id="modal-input" type="text">
+    <div id="modal-buttons">
+      <button id="modal-ok">OK</button>
+      <button id="modal-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div id="command-palette" style="display:none">
+  <div class="cp-container">
+    <input id="cp-input" type="text" placeholder="Type a command or search..." autocomplete="off">
+    <div id="cp-results"></div>
+  </div>
+</div>
+
+<!-- Auto-Update Dialog -->
+<div id="update-dialog" class="hidden" style="display:none">
+  <div class="update-dialog-content">
+    <div class="update-header">
+      <h3>Update Available</h3>
+      <button id="update-close-btn" class="update-close-btn">&times;</button>
+    </div>
+    <div class="update-body">
+      <p>A new version of Sade IDE is available.</p>
+      <div class="update-info">
+        <span class="update-label">Current Version:</span>
+        <span id="current-version">Loading...</span>
+      </div>
+      <div class="update-info">
+        <span class="update-label">New Version:</span>
+        <span id="update-version">Loading...</span>
+      </div>
+      <div class="update-release-notes">
+        <h4>Release Notes:</h4>
+        <div id="update-release-notes">Loading release notes...</div>
+      </div>
+      <div class="update-progress-container hidden" style="display:none">
+        <div class="update-progress-bar">
+          <div id="update-progress" class="update-progress-fill"></div>
+        </div>
+        <div id="update-progress-text" class="update-progress-text">Downloading...</div>
+      </div>
+    </div>
+    <div class="update-footer" id="update-buttons">
+      <button id="update-download-btn" class="update-btn update-btn-primary">Download Update</button>
+      <button id="update-install-btn" class="update-btn update-btn-primary hidden" style="display:none">Install & Restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Monaco loader ─────────────────────────────────────────────────────── -->
+<script>
+  // Preserve original require before Monaco loader overwrites it
+  if (typeof require !== 'undefined') window.__nr = require;
+</script>
+<script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+<script>
+  console.log('Loading Monaco Editor from local...');
+
+  // Restore original require for path operations
+  window.__amdr = require;
+  if (window.__nr) window.require = window.__nr;
+
+  const _p = require('path');
+  const _vd = _p.join(__dirname, '..', 'node_modules', 'monaco-editor', 'min', 'vs');
+  const _vu = 'file:///' + _vd.replace(/\\/g, '/');
+
+  window.__amdr.config({ paths: { vs: _vu } });
+
+  window.MonacoEnvironment = {
+    getWorkerUrl() {
+      return `data:text/javascript;charset=utf-8,${encodeURIComponent(
+        `self.MonacoEnvironment={baseUrl:'${_vu}/'};importScripts('${_vu}/base/worker/workerMain.js');`
+      )}`;
+    }
+  };
+</script>
+<script src="app.js"></script>
+</body>
+</html>

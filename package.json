@@ -1,0 +1,51 @@
+{
+  "name": "sade-ide",
+  "version": "2.0.0",
+  "description": "Sade IDE - Professional Language Development Environment",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:publish": "electron-builder --win --publish always"
+  },
+  "keywords": [
+    "sade",
+    "ide",
+    "editor",
+    "language"
+  ],
+  "author": "Sade Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^34.5.8",
+    "electron-builder": "^25.1.8",
+    "electron-updater": "^6.3.9"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.55.1"
+  },
+  "build": {
+    "appId": "com.sade.ide",
+    "productName": "Sade IDE",
+    "publish": {
+      "provider": "github",
+      "owner": "CihatAk",
+      "repo": "sade-ide"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
